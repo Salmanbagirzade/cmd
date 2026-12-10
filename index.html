@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CMD Master — İnteraktiv Təlim və İmtahan Platforması</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #334155;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --terminal-bg: #05080f;
+    --terminal-green: #22c55e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #0f172a);
+    padding: 16px 20px;
+    border-bottom: 1px solid #334155;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  header h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge {
+    background: var(--primary);
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Bottom Navigation for Mobile */
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #1e293b;
+    border-top: 1px solid #334155;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 4px;
+    z-index: 100;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex: 1;
+    transition: 0.2s;
+  }
+
+  nav button.active {
+    color: var(--primary);
+    background: rgba(59, 130, 246, 0.12);
+    font-weight: 600;
+  }
+
+  nav button span.icon {
+    font-size: 1.25rem;
+  }
+
+  .section {
+    display: none;
+  }
+
+  .section.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    color: #e2e8f0;
+  }
+
+  /* Terminal Simulator */
+  .terminal {
+    background: var(--terminal-bg);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: "Courier New", Courier, monospace;
+    color: #e2e8f0;
+    min-height: 240px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+  }
+
+  .terminal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 6px 12px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid #334155;
+    border-bottom: none;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .terminal-wrapper .terminal {
+    border-radius: 0 0 10px 10px;
+  }
+
+  .term-line {
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+
+  .term-prompt {
+    color: var(--terminal-green);
+    font-weight: bold;
+  }
+
+  .term-success {
+    color: #4ade80;
+  }
+
+  .term-error {
+    color: #f87171;
+  }
+
+  .term-info {
+    color: #60a5fa;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: #0f172a;
+    border: 1px solid #475569;
+    color: #fff;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn-secondary {
+    background: #334155;
+  }
+
+  .btn-secondary:hover {
+    background: #475569;
+  }
+
+  .btn-success {
+    background: var(--success);
+  }
+
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .quick-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .quick-keys button {
+    background: #334155;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  /* Quiz Styles */
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: var(--text);
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .option-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .option-btn.correct {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--success);
+    color: #6ee7b7;
+  }
+
+  .option-btn.wrong {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: var(--danger);
+    color: #fca5a5;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: #334155;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* Dictionary & Flashcards */
+  .cmd-item {
+    border-bottom: 1px solid #334155;
+    padding: 12px 0;
+  }
+
+  .cmd-item:last-child {
+    border-bottom: none;
+  }
+
+  .cmd-code {
+    font-family: monospace;
+    background: #0f172a;
+    color: #38bdf8;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+
+  .flashcard {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border: 2px solid #3b82f6;
+    border-radius: 16px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    cursor: pointer;
+    margin-bottom: 14px;
+    user-select: none;
+  }
+
+  .flashcard-front {
+    font-family: monospace;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #38bdf8;
+  }
+
+  .flashcard-back {
+    font-size: 1.1rem;
+    color: #e2e8f0;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: #0f172a;
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #334155;
+  }
+
+  .stat-num {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--primary);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .filter-tab {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .filter-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💻 CMD Master <span class="badge">ADPK Təlim</span></h1>
+  <div id="header-score" style="font-size: 0.85rem; color: #38bdf8; font-weight: 600;">Xal: 0</div>
+</header>
+
+<div class="container">
+
+  <!-- 1. BÖLMƏ: İNTERAKTİV TERMINAL SİMULYATORU -->
+  <div id="sec-terminal" class="section active">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="badge" id="task-code">Tapşırıq A24</span>
+        <span style="font-size:0.85rem; color:var(--muted);" id="task-counter">1 / 16</span>
+      </div>
+      <h2 id="task-desc" style="font-size:1.05rem; color:#fff;">CMD pəncərəsinin başlığını «İmtahan» edin.</h2>
+      <p id="task-hint" style="font-size:0.85rem; color:var(--warning); display:none; margin-top:6px;"></p>
+    </div>
+
+    <div class="terminal-wrapper">
+      <div class="terminal-header">
+        <span id="win-title">C:\Windows\system32\cmd.exe</span>
+        <button class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.75rem;" onclick="clearTerminal()">Təmizlə (cls)</button>
+      </div>
+      <div class="terminal" id="terminal-output">
+        <div class="term-line term-info">Microsoft Windows [Version 10.0.22631]</div>
+        <div class="term-line term-info">Tapşırığın kodunu aşağıdakı xanaya yazıb "İcra et" düyməsini sıxın.</div>
+        <div class="term-line">--------------------------------------------------</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="cmd-input" placeholder="Məs: title İmtahan" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button class="btn" onclick="runCommand()">İcra et</button>
+    </div>
+
+    <!-- Telefon üçün sürətli simvol düymələri -->
+    <div class="quick-keys">
+      <button onclick="insertText('>')">></button>
+      <button onclick="insertText('>>')">>></button>
+      <button onclick="insertText('/?')">/?</button>
+      <button onclick="insertText('/s')">/s</button>
+      <button onclick="insertText('/q')">/q</button>
+      <button onclick="insertText('/f')">/f</button>
+      <button onclick="insertText('/a:h')">/a:h</button>
+      <button onclick="insertText('+h')">+h</button>
+      <button onclick="insertText('-h')">-h</button>
+      <button onclick="insertText('+s')">+s</button>
+      <button onclick="insertText('+r')">+r</button>
+      <button onclick="insertText('-r')">-r</button>
+      <button onclick="insertText('\')">\</button>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="prevTask()">⬅ Əvvəlki</button>
+      <button class="btn btn-secondary" style="flex:1;" onclick="toggleHint()">💡 İpucu</button>
+      <button class="btn btn-secondary" style="flex:1;" onclick="nextTask()">Növbəti ➡</button>
+    </div>
+  </div>
+
+  <!-- 2. BÖLMƏ: İMTAHAN VƏ TEST REJİMİ -->
+  <div id="sec-quiz" class="section">
+    <div id="quiz-start-screen" class="card" style="text-align:center; padding:24px 16px;">
+      <h2>📝 CMD Bilik Testi və İmtahan</h2>
+      <p style="color:var(--muted); font-size:0.92rem; margin-bottom:18px;">
+        Şəkildəki tapşırıqlar, atributlar, şəbəkə və sistem əmrləri (msinfo32, dxdiag və s.) üzrə özünü yoxla.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num">20</div>
+          <div class="stat-label">Sual sayı</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="best-score">0%</div>
+          <div class="stat-label">Ən yaxşı nəticə</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="mistakes-count">0</div>
+          <div class="stat-label">Səhv bazası</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn" onclick="startQuiz('all')">🚀 Ümumi İmtahana Başla (20 Sual)</button>
+        <button class="btn btn-secondary" id="btn-retry-mistakes" onclick="startQuiz('mistakes')" style="display:none;">🔄 Səhv Etdiyim Sualları İşlə</button>
+      </div>
+    </div>
+
+    <div id="quiz-play-screen" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--muted); margin-bottom:6px;">
+        <span id="q-progress-text">Sual 1 / 20</span>
+        <span id="q-timer" style="color:var(--warning); font-weight:bold;">⏱ 10:00</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="q-progress-bar"></div></div>
+      <h2 id="q-text" style="font-size:1.05rem; margin-bottom:14px;">Sual mətni</h2>
+      <div id="q-options"></div>
+      <div id="q-feedback" style="margin-top:10px; font-size:0.9rem; display:none;"></div>
+      <button class="btn" id="q-next-btn" style="width:100%; margin-top:12px; display:none;" onclick="nextQuestion()">Növbəti Sual ➡</button>
+    </div>
+
+    <div id="quiz-result-screen" class="card" style="display:none; text-align:center;">
+      <h2>🎉 İmtahan Bitdi!</h2>
+      <div style="font-size:2.2rem; font-weight:bold; color:var(--success); margin:12px 0;" id="final-score-text">0 / 20</div>
+      <p id="final-comment" style="color:var(--muted); margin-bottom:16px;"></p>
+      <div id="wrong-review-list" style="text-align:left; margin-bottom:16px;"></div>
+      <button class="btn" style="width:100%;" onclick="resetQuizUI()">Yenidən Başla</button>
+    </div>
+  </div>
+
+  <!-- 3. BÖLMƏ: FLASHCARDS (KARTLARLA ƏZBƏRLƏ) -->
+  <div id="sec-cards" class="section">
+    <div class="card" style="text-align:center;">
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Cavabı görmək üçün kartın üzərinə toxun</p>
+      <div class="flashcard" onclick="flipCard()">
+        <div id="fc-content" class="flashcard-front">attrib +h +s Info.txt</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:14px;" id="fc-side-label">ƏMR (Çevirmək üçün toxun)</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-secondary" onclick="prevCard()">⬅ Geri</button>
+        <span id="fc-counter" style="font-size:0.9rem; color:var(--muted);">1 / 25</span>
+        <button class="btn btn-secondary" onclick="nextCard()">İrəli ➡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. BÖLMƏ: TAM LÜĞƏT VƏ AXTARIŞ -->
+  <div id="sec-dict" class="section">
+    <div class="card">
+      <input type="text" id="search-input" placeholder="🔍 Axtar: gizlətmək, msinfo32, ip, silmək..." oninput="renderDictionary()" style="width:100%; margin-bottom:10px;">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter('all', this)">Hamısı</button>
+        <button class="filter-tab" onclick="setFilter('task', this)">İmtahan (A24-C15)</button>
+        <button class="filter-tab" onclick="setFilter('file', this)">Fayl və Qovluq</button>
+        <button class="filter-tab" onclick="setFilter('sys', this)">Sistem və Run</button>
+        <button class="filter-tab" onclick="setFilter('net', this)">Şəbəkə</button>
+      </div>
+      <div id="dict-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Aşağı Naviqasiya Menyusu -->
+<nav>
+  <button class="active" onclick="switchTab('sec-terminal', this)">
+    <span class="icon">💻</span>
+    <span>Terminal</span>
+  </button>
+  <button onclick="switchTab('sec-quiz', this)">
+    <span class="icon">📝</span>
+    <span>İmtahan</span>
+  </button>
+  <button onclick="switchTab('sec-cards', this)">
+    <span class="icon">🃏</span>
+    <span>Kartlar</span>
+  </button>
+  <button onclick="switchTab('sec-dict', this)">
+    <span class="icon">📚</span>
+    <span>Lüğət</span>
+  </button>
+</nav>
+
+<script>
+// ==================== MƏLUMAT BAZASI ====================
+
+const tasks = [
+  { code: "A24", desc: "CMD pəncərəsinin başlığını «İmtahan» edin.", hint: "title İmtahan", expected: ["title imtahan"], out: "Pəncərə başlığı 'İmtahan' olaraq dəyişdirildi.", titleChange: "İmtahan" },
+  { code: "A25", desc: "dir əmrinin köməkçi məlumatına baxın.", hint: "dir /?", expected: ["dir /?"], out: "DIR [drive:][path][filename] [/A[[:]attributes]] [/S] [/W] [/P] ..." },
+  { code: "Masaüstü", desc: "«Laboratoriya\Kompüterlər\Proqramlar» qovluqlarını yaradın.", hint: "md Laboratoriya\Kompüterlər\Proqramlar", expected: ["md laboratoriya\kompüterlər\proqramlar", "mkdir laboratoriya\kompüterlər\proqramlar"], out: "Qovluq strukturu uğurla yaradıldı." },
+  { code: "Masaüstü-2", desc: "Laboratoriya qovluğunun ağac strukturunu göstərin.", hint: "tree Laboratoriya", expected: ["tree laboratoriya"], out: "C:\DESKTOP\LABORATORIYA
+└───Kompüterlər
+    └───Proqramlar" },
+  { code: "C2 (1/2)", desc: "Imtahan.txt yaradın və içinə ADPK yazın.", hint: "echo ADPK > Imtahan.txt", expected: ["echo adpk > imtahan.txt", "echo adpk>imtahan.txt"], out: "Imtahan.txt yaradıldı və içinə 'ADPK' yazıldı." },
+  { code: "C2 (2/2)", desc: "Imtahan.txt faylının məzmununu ekranda göstərin.", hint: "type Imtahan.txt", expected: ["type imtahan.txt"], out: "ADPK" },
+  { code: "C3", desc: "a.txt və b.txt fayllarını birləşdirib birlesmis.txt faylı alın.", hint: "copy a.txt+b.txt birlesmis.txt", expected: ["copy a.txt+b.txt birlesmis.txt", "copy a.txt + b.txt birlesmis.txt"], out: "a.txt
+b.txt
+        1 file(s) copied." },
+  { code: "C4", desc: "Info.txt faylını həm gizli, həm sistem faylı edin.", hint: "attrib +h +s Info.txt", expected: ["attrib +h +s info.txt", "attrib +s +h info.txt"], out: "Info.txt faylına +H (Gizli) və +S (Sistem) atributları verildi." },
+  { code: "C5", desc: "Bütün alt qovluqlarda Imtahan.txt faylını axtarın.", hint: "dir /s Imtahan.txt", expected: ["dir /s imtahan.txt"], out: "Directory of C:\Users\Student\Desktop
+10.12.2026  22:15    6 Imtahan.txt
+     1 File(s)    6 bytes" },
+  { code: "C6 (1/2)", desc: "Info.txt faylını gizlədin.", hint: "attrib +h Info.txt", expected: ["attrib +h info.txt"], out: "Info.txt gizlədildi (+H)." },
+  { code: "C6 (2/2)", desc: "Info.txt faylını yenidən görünən edin.", hint: "attrib -h Info.txt", expected: ["attrib -h info.txt"], out: "Info.txt gizlilikdən çıxarıldı (-H)." },
+  { code: "C8-C9", desc: "Imtahan.txt faylının sonuna köhnə məzmunu silmədən «Uğurlar!» əlavə edin.", hint: "echo Uğurlar! >> Imtahan.txt", expected: ["echo uğurlar! >> imtahan.txt", "echo uğurlar!>>imtahan.txt", "echo adpk >> imtahan.txt"], out: "Mətn faylın sonuna əlavə edildi (köhnə məzmun qorundu)." },
+  { code: "C10", desc: "Faylı yalnız oxunan (read-only) edin (Məs: Info.txt).", hint: "attrib +r Info.txt", expected: ["attrib +r info.txt", "attrib +r imtahan.txt", "attrib +r"], out: "Fayl yalnız oxunan (+R) edildi. Götürmək üçün: attrib -r" },
+  { code: "C11", desc: "IP məlumatını ip.txt faylında saxlayın.", hint: "ipconfig > ip.txt", expected: ["ipconfig > ip.txt", "ipconfig>ip.txt"], out: "IP konfiqurasiyası ip.txt faylına yazıldı. Oxumaq üçün: type ip.txt" },
+  { code: "C12", desc: "Gizli fayllar siyahısına baxın.", hint: "dir /a:h", expected: ["dir /a:h", "dir /ah"], out: "Directory of C:\Users\Student
+10.12.2026  22:20    12 GizliFayl.txt" },
+  { code: "C13", desc: "İçində fayl olan «Sinaq» qovluğunu soruşmadan bütöv silin.", hint: "rd /s /q Sinaq", expected: ["rd /s /q sinaq", "rmdir /s /q sinaq", "rd /s/q sinaq"], out: "'Sinaq' qovluğu və içindəki bütün fayllar silindi." },
+  { code: "C14", desc: "Kopya.txt faylının adını Arxiv.txt olaraq dəyişin.", hint: "ren Kopya.txt Arxiv.txt", expected: ["ren kopya.txt arxiv.txt", "rename kopya.txt arxiv.txt"], out: "Faylın adı 'Arxiv.txt' olaraq dəyişdirildi." },
+  { code: "C15", desc: "Qovluq strukturunu içindəki fayllarla birlikdə ağac kimi göstərin.", hint: "tree /f", expected: ["tree /f"], out: "C:.
+└───Layihe
+        qeyd.txt" }
+];
+
+const quizQuestions = [
+  { q: "CMD pəncərəsinin başlığını «İmtahan» etmək üçün hansı əmr yazılır?", opts: ["title İmtahan", "name İmtahan", "header İmtahan", "rename İmtahan"], ans: 0 },
+  { q: "İstənilən əmrin köməkçi məlumatına baxmaq üçün sonuna nə əlavə olunur?", opts: ["/help", "/?", "-info", "/man"], ans: 1 },
+  { q: "Mövcud faylın sonuna köhnə məzmunu silmədən yeni sətir əlavə etmək üçün hansı simvol işlənir?", opts: [">", ">>", "+", "<<"], ans: 1 },
+  { q: "Faylı həm gizli, həm də sistem faylı etmək üçün hansı kod doğrudur?", opts: ["attrib -h -s Info.txt", "attrib +h +s Info.txt", "hide +s Info.txt", "attrib +r +a Info.txt"], ans: 1 },
+  { q: "Bütün alt qovluqlarda «Imtahan.txt» faylını axtarmaq üçün hansı əmr yazılır?", opts: ["find Imtahan.txt", "dir /s Imtahan.txt", "search /all Imtahan.txt", "tree /f Imtahan.txt"], ans: 1 },
+  { q: "Yalnız gizli faylları siyahıda görmək üçün hansı parametr istifadə olunur?", opts: ["dir /a:h", "dir /h", "dir /s", "attrib /h"], ans: 0 },
+  { q: "İçində fayllar olan qovluğu təsdiq soruşmadan bütöv silmək üçün hansı əmr doğrudur?", opts: ["del Sinaq", "rd Sinaq", "rd /s /q Sinaq", "erase /f Sinaq"], ans: 2 },
+  { q: "İki mətn faylını (a.txt və b.txt) birləşdirib yeni fayl almaq üçün nə yazılır?", opts: ["merge a.txt b.txt yeni.txt", "copy a.txt+b.txt birlesmis.txt", "type a.txt+b.txt > yeni.txt", "ren a.txt+b.txt yeni.txt"], ans: 1 },
+  { q: "Mətn faylının içindəki yazını CMD ekranında oxumaq üçün hansı əmr işlənir?", opts: ["read Imtahan.txt", "open Imtahan.txt", "type Imtahan.txt", "echo Imtahan.txt"], ans: 2 },
+  { q: "Faylı yalnız oxunan (read-only) etmək və sonra bu atributu götürmək ardıcıllığı hansıdır?", opts: ["attrib +r / attrib -r", "attrib -r / attrib +r", "attrib +ro / attrib -ro", "lock +r / lock -r"], ans: 0 },
+  { q: "IP məlumatını ekrana deyil, ip.txt faylına yazmaq üçün hansı əmr doğrudur?", opts: ["ipconfig >> ip.txt", "ipconfig > ip.txt", "ipconfig -save ip.txt", "copy ipconfig ip.txt"], ans: 1 },
+  { q: "Qovluq strukturunu içindəki fayllarla birlikdə ağac formasında göstərən əmr hansıdır?", opts: ["tree", "tree /f", "dir /tree", "list /f"], ans: 1 },
+  { q: "Faylın adını dəyişmək (məsələn Kopya.txt -> Arxiv.txt) üçün hansı əmr işlənir?", opts: ["move Kopya.txt Arxiv.txt", "change Kopya.txt Arxiv.txt", "ren Kopya.txt Arxiv.txt", "copy Kopya.txt Arxiv.txt"], ans: 2 },
+  { q: "Windows-da prosessor, RAM, BIOS kimi ətraflı Sistem Məlumatları pəncərəsini açan əmr hansıdır?", opts: ["msinfo32", "sysedit", "info32", "compinfo"], ans: 0 },
+  { q: "DirectX diaqnostika alətini (videokart və səs göstəriciləri) açan əmr hansıdır?", opts: ["dxdiag", "vga32", "d3dinfo", "sysdiag"], ans: 0 },
+  { q: "Windows-un dəqiq versiyasını pəncərə şəklində göstərən əmr hansıdır?", opts: ["osver", "winver", "version", "sysver"], ans: 1 },
+  { q: "Cihaz Menecerini (Device Manager / drayverlər) birbaşa açan əmr hansıdır?", opts: ["devmgmt.msc", "diskmgmt.msc", "services.msc", "gpedit.msc"], ans: 0 },
+  { q: "CMD ekranındakı bütün əvvəlki yazıları təmizləmək üçün hansı əmr yazılır?", opts: ["clean", "clear", "cls", "reset"], ans: 2 },
+  { q: "Bir üst (əvvəlki) qovluğa qayıtmaq üçün nə yazılır?", opts: ["cd /", "cd ..", "cd back", "cd -"], ans: 1 },
+  { q: "Kompüterin MAC ünvanı, DNS və DHCP daxil bütün şəbəkə məlumatlarını göstərən əmr hansıdır?", opts: ["ipconfig", "ipconfig /all", "ping /all", "netstat /all"], ans: 1 }
+];
+
+const dictionaryData = [
+  { cat: "task", cmd: "title İmtahan", desc: "CMD pəncərəsinin başlığını «İmtahan» edir (A24)." },
+  { cat: "task", cmd: "dir /?", desc: "dir əmrinin köməkçi məlumatını göstərir (A25)." },
+  { cat: "task", cmd: "md Laboratoriya\Kompüterlər\Proqramlar", desc: "Bir əmrlə iç-içə 3 qovluq yaradır." },
+  { cat: "task", cmd: "echo ADPK > Imtahan.txt", desc: "Fayl yaradır və içinə yazır (köhnə yazı varsa silir) (C2)." },
+  { cat: "task", cmd: "echo Uğurlar! >> Imtahan.txt", desc: "Faylın sonuna yeni sətir əlavə edir, əvvəlki məzmun qalır (C8, C9)." },
+  { cat: "task", cmd: "copy a.txt+b.txt birlesmis.txt", desc: "İki mətn faylını birləşdirib yeni fayl yaradır (C3)." },
+  { cat: "task", cmd: "attrib +h +s Info.txt", desc: "Faylı həm gizli (+h), həm sistem faylı (+s) edir (C4)." },
+  { cat: "task", cmd: "dir /s Imtahan.txt", desc: "Bütün alt qovluqlarda faylı axtarır (C5)." },
+  { cat: "task", cmd: "attrib +h / attrib -h", desc: "Faylı gizlədir (+h) və yenidən görünən edir (-h) (C6)." },
+  { cat: "task", cmd: "attrib +r / attrib -r", desc: "Faylı yalnız oxunan edir (+r) və atributu götürür (-r) (C10)." },
+  { cat: "task", cmd: "ipconfig > ip.txt", desc: "IP məlumatını ip.txt faylında saxlayır (C11)." },
+  { cat: "task", cmd: "dir /a:h", desc: "Yalnız gizli faylların siyahısını göstərir (C12)." },
+  { cat: "task", cmd: "rd /s /q Sinaq", desc: "İçində fayl olan qovluğu soruşmadan bütöv silir (C13)." },
+  { cat: "task", cmd: "ren Kopya.txt Arxiv.txt", desc: "Faylın adını dəyişir (C14)." },
+  { cat: "task", cmd: "tree /f", desc: "Qovluq strukturunu içindəki fayllarla birlikdə ağac kimi göstərir (C15)." },
+
+  { cat: "file", cmd: "dir /a", desc: "Gizli və sistem faylları daxil hər şeyi göstərir." },
+  { cat: "file", cmd: "cd [qovluq] / cd .. / cd \", desc: "Qovluğa girir / 1 addım geri qayıdır / əsas diskə (C:\) qayıdır." },
+  { cat: "file", cmd: "type [fayl] / more [fayl]", desc: "Mətn faylını ekranda oxuyur / böyük faylı səhifə-səhifə oxuyur." },
+  { cat: "file", cmd: "del [fayl]", desc: "Faylı silir (erase ilə eynidir)." },
+  { cat: "file", cmd: "move [fayl] [qovluq]", desc: "Faylın və ya qovluğun yerini dəyişir." },
+  { cat: "file", cmd: "xcopy [q1] [q2] /e", desc: "Qovluqları və bütün alt qovluqları surətləyir." },
+  { cat: "file", cmd: "fc [f1] [f2]", desc: "İki faylı müqayisə edir və fərqləri tapır." },
+  { cat: "file", cmd: "findstr "söz" [fayl]", desc: "Faylın içində konkret söz axtarır." },
+
+  { cat: "sys", cmd: "msinfo32", desc: "Sistem Məlumatları pəncərəsini açır (CPU, RAM, BIOS)." },
+  { cat: "sys", cmd: "dxdiag", desc: "DirectX diaqnostika alətini (videokart, səs) açır." },
+  { cat: "sys", cmd: "winver", desc: "Windows-un dəqiq versiyasını göstərən pəncərə açır." },
+  { cat: "sys", cmd: "systeminfo", desc: "Kompüterin bütün texniki göstəricilərini CMD-də çıxarır." },
+  { cat: "sys", cmd: "taskmgr / tasklist / taskkill", desc: "Tapşırıq meneceri / açıq proseslər / proqramı məcburi bağlamaq." },
+  { cat: "sys", cmd: "devmgmt.msc", desc: "Cihaz Menecerini (Device Manager) açır." },
+  { cat: "sys", cmd: "diskmgmt.msc", desc: "Disk İdarəetməsini (Disk Management) açır." },
+  { cat: "sys", cmd: "services.msc", desc: "Windows Xidmətlərini (Services) açır." },
+  { cat: "sys", cmd: "regedit", desc: "Reyestr Redaktorunu (Registry Editor) açır." },
+  { cat: "sys", cmd: "ncpa.cpl / appwiz.cpl", desc: "Şəbəkə bağlantıları / Proqramları silmək bölməsi." },
+  { cat: "sys", cmd: "sfc /scannow", desc: "Zədələnmiş Windows sistem fayllarını yoxlayıb bərpa edir." },
+  { cat: "sys", cmd: "chkdsk", desc: "Diskdəki xətaları yoxlayır." },
+  { cat: "sys", cmd: "cls / color 0a / exit", desc: "Ekranı təmizləyir / yazını yaşıl edir / CMD-ni bağlayır." },
+
+  { cat: "net", cmd: "ipconfig /all", desc: "IP, MAC ünvanı, DNS və DHCP məlumatlarını göstərir." },
+  { cat: "net", cmd: "ping [sayt]", desc: "Sayt və ya IP ilə internet bağlantısını yoxlayır." },
+  { cat: "net", cmd: "tracert [sayt]", desc: "Paketin hədəfə çatana qədər keçdiyi marşrutu göstərir." },
+  { cat: "net", cmd: "netstat", desc: "Aktiv şəbəkə bağlantılarını və portları göstərir." },
+  { cat: "net", cmd: "nslookup [sayt]", desc: "Saytın IP ünvanını və DNS məlumatını tapır." },
+  { cat: "net", cmd: "arp -a", desc: "Şəbəkədəki cihazların IP və MAC uyğunluğunu göstərir." }
+];
+
+// ==================== NAVİQASİYA ====================
+let totalPoints = parseInt(localStorage.getItem("cmd_points") || "0");
+document.getElementById("header-score").innerText = "Xal: " + totalPoints;
+
+function addPoints(pts) {
+  totalPoints += pts;
+  localStorage.setItem("cmd_points", totalPoints);
+  document.getElementById("header-score").innerText = "Xal: " + totalPoints;
+}
+
+function switchTab(secId, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(secId).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (secId === "sec-quiz") updateQuizStats();
+}
+
+// ==================== 1. TERMİNAL SİMULYATORU ====================
+let currentTaskIdx = 0;
+
+function loadTask(idx) {
+  const t = tasks[idx];
+  document.getElementById("task-code").innerText = "Tapşırıq " + t.code;
+  document.getElementById("task-counter").innerText = (idx + 1) + " / " + tasks.length;
+  document.getElementById("task-desc").innerText = t.desc;
+  document.getElementById("task-hint").innerText = "İpucu: " + t.hint;
+  document.getElementById("task-hint").style.display = "none";
+}
+
+function toggleHint() {
+  const h = document.getElementById("task-hint");
+  h.style.display = h.style.display === "none" ? "block" : "none";
+}
+
+function insertText(txt) {
+  const inp = document.getElementById("cmd-input");
+  inp.value += txt;
+  inp.focus();
+}
+
+function clearTerminal() {
+  document.getElementById("terminal-output").innerHTML = "";
+}
+
+function appendTerminal(html) {
+  const term = document.getElementById("terminal-output");
+  const div = document.createElement("div");
+  div.className = "term-line";
+  div.innerHTML = html;
+  term.appendChild(div);
+  term.scrollTop = term.scrollHeight;
+}
+
+function runCommand() {
+  const inp = document.getElementById("cmd-input");
+  const raw = inp.value.trim();
+  if (!raw) return;
+
+  appendTerminal(`<span class="term-prompt">C:\Users\Student&gt;</span> ${escapeHtml(raw)}`);
+  inp.value = "";
+
+  const clean = raw.toLowerCase().replace(/\s+/g, " ");
+
+  if (clean === "cls") {
+    clearTerminal();
+    return;
+  }
+
+  // Sərbəst əmrlər üçün dəstək
+  if (clean === "msinfo32") {
+    appendTerminal(`<span class="term-info">[Sistem Məlumatları] OS: Windows 11 Pro | CPU: Intel Core i5 | RAM: 16 GB DDR5</span>`);
+    return;
+  }
+  if (clean === "dxdiag") {
+    appendTerminal(`<span class="term-info">[DirectX Diaqnostika] DirectX 12 aktivdir. Ekran və səs cihazlarında problem tapılmadı.</span>`);
+    return;
+  }
+  if (clean === "winver") {
+    appendTerminal(`<span class="term-info">[Windows Versiyası] Microsoft Windows Version 23H2</span>`);
+    return;
+  }
+  if (clean === "ipconfig") {
+    appendTerminal(`<span class="term-info">IPv4 Address. . . : 192.168.1.105<br>Subnet Mask . . . : 255.255.255.0<br>Default Gateway . : 192.168.1.1</span>`);
+    return;
+  }
+
+  const t = tasks[currentTaskIdx];
+  const isCorrect = t.expected.some(exp => clean === exp.toLowerCase());
+
+  if (isCorrect) {
+    appendTerminal(`<span class="term-success">✅ DÜZDÜR! ${escapeHtml(t.out)}</span>`);
+    if (t.titleChange) {
+      document.getElementById("win-title").innerText = t.titleChange;
+    }
+    addPoints(10);
+    setTimeout(() => {
+      if (currentTaskIdx < tasks.length - 1) {
+        nextTask();
+      } else {
+        appendTerminal(`<span class="term-success">🎉 Təbriklər! Bütün praktiki tapşırıqları tamamladınız!</span>`);
+      }
+    }, 1200);
+  } else {
+    appendTerminal(`<span class="term-error">❌ Səhvdir və ya bu tapşırığa uyğun deyil. İpucuna baxın və yenidən yoxlayın.</span>`);
+  }
+}
+
+document.getElementById("cmd-input").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") runCommand();
+});
+
+function nextTask() {
+  currentTaskIdx = (currentTaskIdx + 1) % tasks.length;
+  loadTask(currentTaskIdx);
+}
+
+function prevTask() {
+  currentTaskIdx = (currentTaskIdx - 1 + tasks.length) % tasks.length;
+  loadTask(currentTaskIdx);
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// ==================== 2. İMTAHAN VƏ TEST ====================
+let activeQuiz = [];
+let qIdx = 0;
+let qScore = 0;
+let wrongThisSession = [];
+let timerInterval = null;
+let timeLeft = 600;
+
+function getMistakes() {
+  return JSON.parse(localStorage.getItem("cmd_mistakes") || "[]");
+}
+
+function saveMistakes(arr) {
+  localStorage.setItem("cmd_mistakes", JSON.stringify([...new Set(arr)]));
+}
+
+function updateQuizStats() {
+  const best = localStorage.getItem("cmd_best") || "0";
+  const mistakes = getMistakes();
+  document.getElementById("best-score").innerText = best + "%";
+  document.getElementById("mistakes-count").innerText = mistakes.length;
+  document.getElementById("btn-retry-mistakes").style.display = mistakes.length > 0 ? "block" : "none";
+}
+
+function startQuiz(mode) {
+  if (mode === "mistakes") {
+    const mIndices = getMistakes();
+    activeQuiz = mIndices.map(i => ({ ...quizQuestions[i], origIdx: i }));
+  } else {
+    activeQuiz = quizQuestions.map((item, i) => ({ ...item, origIdx: i }));
+  }
+  activeQuiz.sort(() => Math.random() - 0.5);
+
+  qIdx = 0;
+  qScore = 0;
+  wrongThisSession = [];
+  timeLeft = activeQuiz.length * 30;
+
+  document.getElementById("quiz-start-screen").style.display = "none";
+  document.getElementById("quiz-result-screen").style.display = "none";
+  document.getElementById("quiz-play-screen").style.display = "block";
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const mins = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+    const secs = String(timeLeft % 60).padStart(2, "0");
+    document.getElementById("q-timer").innerText = `⏱ ${mins}:${secs}`;
+    if (timeLeft <= 0) finishQuiz();
+  }, 1000);
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = activeQuiz[qIdx];
+  document.getElementById("q-progress-text").innerText = `Sual ${qIdx + 1} / ${activeQuiz.length}`;
+  document.getElementById("q-progress-bar").style.width = `${((qIdx) / activeQuiz.length) * 100}%`;
+  document.getElementById("q-text").innerText = q.q;
+  document.getElementById("q-feedback").style.display = "none";
+  document.getElementById("q-next-btn").style.display = "none";
+
+  const optsDiv = document.getElementById("q-options");
+  optsDiv.innerHTML = "";
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerText = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(selectedIdx, btn) {
+  const q = activeQuiz[qIdx];
+  const allBtns = document.querySelectorAll("#q-options .option-btn");
+  allBtns.forEach(b => b.disabled = true);
+
+  let mistakes = getMistakes();
+
+  if (selectedIdx === q.ans) {
+    btn.classList.add("correct");
+    qScore++;
+    addPoints(5);
+    mistakes = mistakes.filter(id => id !== q.origIdx);
+    saveMistakes(mistakes);
+    document.getElementById("q-feedback").innerHTML = `<span style="color:var(--success);">✅ Doğru cavab!</span>`;
+  } else {
+    btn.classList.add("wrong");
+    allBtns[q.ans].classList.add("correct");
+    mistakes.push(q.origIdx);
+    saveMistakes(mistakes);
+    wrongThisSession.push({ q: q.q, correct: q.opts[q.ans] });
+    document.getElementById("q-feedback").innerHTML = `<span style="color:var(--danger);">❌ Səhv! Düzgün cavab: <b>${escapeHtml(q.opts[q.ans])}</b></span>`;
+  }
+
+  document.getElementById("q-feedback").style.display = "block";
+  document.getElementById("q-next-btn").style.display = "block";
+}
+
+function nextQuestion() {
+  qIdx++;
+  if (qIdx < activeQuiz.length) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  clearInterval(timerInterval);
+  document.getElementById("quiz-play-screen").style.display = "none";
+  document.getElementById("quiz-result-screen").style.display = "block";
+
+  const pct = Math.round((qScore / activeQuiz.length) * 100);
+  const prevBest = parseInt(localStorage.getItem("cmd_best") || "0");
+  if (pct > prevBest) localStorage.setItem("cmd_best", pct);
+
+  document.getElementById("final-score-text").innerText = `${qScore} / ${activeQuiz.length} (${pct}%)`;
+  document.getElementById("final-comment").innerText = pct >= 80 ? "Əla nəticə! İmtahana tam hazırsan." : "Yaxşıdır, səhv etdiyin sualları təkrar işləyərək 100%-ə çatdıra bilərsən.";
+
+  const reviewDiv = document.getElementById("wrong-review-list");
+  if (wrongThisSession.length > 0) {
+    reviewDiv.innerHTML = "<h3 style='font-size:0.95rem; margin-bottom:8px; color:var(--warning);'>Səhv etdiyin suallar:</h3>" +
+      wrongThisSession.map(w => `<div style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:8px; font-size:0.85rem;">
+        <div style="color:#cbd5e1;">${escapeHtml(w.q)}</div>
+        <div style="color:var(--success); margin-top:4px;">✔ Düzgün cavab: <b>${escapeHtml(w.correct)}</b></div>
+      </div>`).join("");
+  } else {
+    reviewDiv.innerHTML = "";
+  }
+}
+
+function resetQuizUI() {
+  document.getElementById("quiz-result-screen").style.display = "none";
+  document.getElementById("quiz-start-screen").style.display = "block";
+  updateQuizStats();
+}
+
+// ==================== 3. FLASHCARDS ====================
+let cardIdx = 0;
+let isFlipped = false;
+
+function renderCard() {
+  const item = dictionaryData[cardIdx];
+  const content = document.getElementById("fc-content");
+  const label = document.getElementById("fc-side-label");
+  document.getElementById("fc-counter").innerText = `${cardIdx + 1} / ${dictionaryData.length}`;
+
+  if (!isFlipped) {
+    content.className = "flashcard-front";
+    content.innerText = item.cmd;
+    label.innerText = "ƏMR (İzahı görmək üçün toxun)";
+  } else {
+    content.className = "flashcard-back";
+    content.innerText = item.desc;
+    label.innerText = "İZAHI (Əmrə qayıtmaq üçün toxun)";
+  }
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  renderCard();
+}
+
+function nextCard() {
+  cardIdx = (cardIdx + 1) % dictionaryData.length;
+  isFlipped = false;
+  renderCard();
+}
+
+function prevCard() {
+  cardIdx = (cardIdx - 1 + dictionaryData.length) % dictionaryData.length;
+  isFlipped = false;
+  renderCard();
+}
+
+// ==================== 4. LÜĞƏT VƏ AXTARIŞ ====================
+let currentFilter = "all";
+
+function setFilter(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll(".filter-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderDictionary();
+}
+
+function renderDictionary() {
+  const q = document.getElementById("search-input").value.toLowerCase().trim();
+  const listDiv = document.getElementById("dict-list");
+
+  const filtered = dictionaryData.filter(item => {
+    const matchCat = currentFilter === "all" || item.cat === currentFilter;
+    const matchText = item.cmd.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+    return matchCat && matchText;
+  });
+
+  if (filtered.length === 0) {
+    listDiv.innerHTML = `<p style="color:var(--muted); text-align:center; padding:16px;">Uyğun nəticə tapılmadı.</p>`;
+    return;
+  }
+
+  listDiv.innerHTML = filtered.map(item => `
+    <div class="cmd-item">
+      <div class="cmd-code">${escapeHtml(item.cmd)}</div>
+      <div style="font-size:0.9rem; color:#cbd5e1;">${escapeHtml(item.desc)}</div>
+    </div>
+  `).join("");
+}
+
+// İlkin yükləmə
+loadTask(0);
+renderCard();
+renderDictionary();
+updateQuizStats();
+</script>
+
+</body>
+</html>
